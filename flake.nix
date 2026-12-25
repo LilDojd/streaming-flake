@@ -19,11 +19,10 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
-      obsPackage = pkgs.obs-studio.override { cudaSupport = true; };
       shaderAssets = import ./shader-assets.nix { inherit pkgs; };
       launcher = pkgs.writeShellApplication {
         name = "streaming-obs";
-        runtimeInputs = [ obsPackage ];
+        runtimeInputs = [ pkgs.obs-studio ];
         text = ''
           exec obs --profile "''${OBS_PROFILE:-Programming}" \
             --collection "''${OBS_SCENE_COLLECTION:-Programming}" "$@"

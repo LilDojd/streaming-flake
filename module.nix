@@ -104,12 +104,12 @@ let
       cqp = 20;
     }
   ) cfg.extraRecordEncoderSettings;
-  baseObsPackage = pkgs.obs-studio.override { cudaSupport = true; };
   obsPackage =
     if cfg.graphics.nvidiaOnly then
       pkgs.symlinkJoin {
-        name = "obs-studio-nvidia-only";
-        paths = [ baseObsPackage ];
+        pname = "obs-studio-nvidia-only";
+        inherit (pkgs.obs-studio) version;
+        paths = [ pkgs.obs-studio ];
         nativeBuildInputs = [ pkgs.makeWrapper ];
         postBuild = ''
           wrapProgram "$out/bin/obs" \
@@ -120,12 +120,12 @@ let
             --set GBM_BACKEND nvidia-drm \
             --set VK_DRIVER_FILES /run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json
         '';
-        meta = baseObsPackage.meta // {
+        meta = pkgs.obs-studio.meta // {
           mainProgram = "obs";
         };
       }
     else
-      baseObsPackage;
+      pkgs.obs-studio;
   defaultPlugins = with pkgs.obs-studio-plugins; [
     obs-pipewire-audio-capture
     obs-source-record
